@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Food Delivery Pro</title>
+
+<style>
+
+body {
+
+    font-family: Arial;
+
+    margin:0;
+
+    background:#f4f6f9;
+
+}
+
+/* HEADER */
+
+header {
+
+    background: linear-gradient(45deg,#ff6b6b,#ff9f43);
+
+    color:white;
+
+    padding:20px;
+
+    text-align:center;
+
+}
+
+/* NAV */
+
+nav {
+
+    display:flex;
+
+    justify-content:center;
+
+    background:#222;
+
+}
+
+nav a {
+
+    color:white;
+
+    padding:15px;
+
+    cursor:pointer;
+
+}
+
+nav a:hover { background:#ff6b6b; }
+
+/* SECTIONS */
+
+.container { display:none; padding:20px; }
+
+.active { display:block; }
+
+/* CARD */
+
+.card {
+
+    background:white;
+
+    padding:15px;
+
+    margin:10px;
+
+    border-radius:10px;
+
+    box-shadow:0 5px 10px rgba(0,0,0,0.1);
+
+}
+
+/* BUTTON */
+
+button {
+
+    background:#ff6b6b;
+
+    color:white;
+
+    border:none;
+
+    padding:10px;
+
+    margin:5px;
+
+    border-radius:5px;
+
+    cursor:pointer;
+
+}
+
+button:hover { background:#ff4c4c; }
+
+/* LOGIN */
+
+.login {
+
+    max-width:300px;
+
+    margin:80px auto;
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:10px;
+
+    text-align:center;
+
+}
+
+input {
+
+    width:90%;
+
+    padding:8px;
+
+    margin:5px;
+
+}
+
+/* BADGE */
+
+.badge {
+
+    background:red;
+
+    color:white;
+
+    border-radius:50%;
+
+    padding:3px 8px;
+
+    font-size:12px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🚚 Smart Food Delivery</h1>
+
+<p>Fast • Smart • Reliable</p>
+
+</header>
+
+<!-- LOGIN -->
+
+<div id="loginPage" class="login">
+
+<h2>Login</h2>
+
+<input id="username" placeholder="Enter name"><br>
+
+<button onclick="login()">Enter</button>
+
+</div>
+
+<!-- APP -->
+
+<div id="app" style="display:none;">
+
+<nav>
+
+<a onclick="show('home')">Home</a>
+
+<a onclick="show('restaurants')">Restaurants</a>
+
+<a onclick="show('cart')">Cart <span id="count" class="badge">0</span></a>
+
+<a onclick="show('tracking')">Tracking</a>
+
+<a onclick="show('admin')">Admin</a>
+
+</nav>
+
+<!-- HOME -->
+
+<div id="home" class="container active">
+
+<h2>Welcome</h2>
+
+<p>Order your favorite meals quickly and easily.</p>
+
+</div>
+
+<!-- RESTAURANTS -->
+
+<div id="restaurants" class="container">
+
+<h2>🍔 Restaurants</h2>
+
+<div class="card">
+
+<h3>Pizza House</h3>
+
+<p>$5</p>
+
+<button onclick="add('Pizza',5)">Add</button>
+
+</div>
+
+<div class="card">
+
+<h3>Burger Hub</h3>
+
+<p>$4</p>
+
+<button onclick="add('Burger',4)">Add</button>
+
+</div>
+
+<div class="card">
+
+<h3>Healthy Food</h3>
+
+<p>$3</p>
+
+<button onclick="add('Salad',3)">Add</button>
+
+</div>
+
+</div>
+
+<!-- CART -->
+
+<div id="cart" class="container">
+
+<h2>🛒 Cart</h2>
+
+<ul id="cartList"></ul>
+
+<h3>Total: $<span id="total">0</span></h3>
+
+<button onclick="placeOrder()">Place Order</button>
+
+</div>
+
+<!-- TRACKING -->
+
+<div id="tracking" class="container">
+
+<h2>📍 Tracking</h2>
+
+<p id="status">No order yet</p>
+
+</div>
+
+<!-- ADMIN -->
+
+<div id="admin" class="container">
+
+<h2>📊 Admin Dashboard</h2>
+
+<ul id="orders"></ul>
+
+</div>
+
+</div>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+let total = JSON.parse(localStorage.getItem("total")) || 0;
+
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+// LOGIN
+
+function login(){
+
+    let user = document.getElementById("username").value;
+
+    if(user){
+
+        localStorage.setItem("user",user);
+
+        document.getElementById("loginPage").style.display="none";
+
+        document.getElementById("app").style.display="block";
+
+    }
+
+}
+
+// NAV
+
+function show(page){
+
+    document.querySelectorAll(".container").forEach(s=>s.classList.remove("active"));
+
+    document.getElementById(page).classList.add("active");
+
+}
+
+// ADD
+
+function add(item,price){
+
+    cart.push({item,price});
+
+    total += price;
+
+    save();
+
+    updateCart();
+
+}
+
+// SAVE
+
+function save(){
+
+    localStorage.setItem("cart",JSON.stringify(cart));
+
+    localStorage.setItem("total",JSON.stringify(total));
+
+    localStorage.setItem("orders",JSON.stringify(orders));
+
+}
+
+// UPDATE CART
+
+function updateCart(){
+
+    let list=document.getElementById("cartList");
+
+    list.innerHTML="";
+
+    cart.forEach((c,index)=>{
+
+        let li=document.createElement("li");
+
+        li.innerHTML = c.item + " ($"+c.price+")";
+
+        let btn=document.createElement("button");
+
+        btn.innerText="Remove";
+
+        btn.onclick=()=>{
+
+            total -= c.price;
+
+            cart.splice(index,1);
+
+            save();
+
+            updateCart();
+
+        };
+
+        li.appendChild(btn);
+
+        list.appendChild(li);
+
+    });
+
+    document.getElementById("total").innerText=total;
+
+    document.getElementById("count").innerText=cart.length;
+
+}
+
+// ORDER
+
+function placeOrder(){
+
+    if(cart.length===0) return alert("Cart is empty");
+
+    let order = {
+
+        items: cart,
+
+        total: total,
+
+        time: new Date().toLocaleString()
+
+    };
+
+    orders.push(order);
+
+    cart=[];
+
+    total=0;
+
+    save();
+
+    updateCart();
+
+    updateAdmin();
+
+    simulateTracking();
+
+}
+
+// TRACKING
+
+function simulateTracking(){
+
+    let steps=["Preparing...","On the way 🚚","Delivered ✅"];
+
+    let i=0;
+
+    let interval=setInterval(()=>{
+
+        document.getElementById("status").innerText=steps[i];
+
+        i++;
+
+        if(i>=steps.length) clearInterval(interval);
+
+    },2000);
+
+}
+
+// ADMIN
+
+function updateAdmin(){
+
+    let list=document.getElementById("orders");
+
+    list.innerHTML="";
+
+    orders.forEach(o=>{
+
+        let li=document.createElement("li");
+
+        li.innerText=`${o.time} | ${o.items.map(i=>i.item).join(", ")} | $${o.total}`;
+
+        list.appendChild(li);
+
+    });
+
+}
+
+// INIT
+
+if(localStorage.getItem("user")){
+
+    document.getElementById("loginPage").style.display="none";
+
+    document.getElementById("app").style.display="block";
+
+}
+
+updateCart();
+
+updateAdmin();
+
+</script>
+
+</body>
+
+</html>
